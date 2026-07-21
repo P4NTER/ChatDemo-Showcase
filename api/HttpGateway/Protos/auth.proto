@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+option csharp_namespace = "HttpGateway.Protos";
+
+package auth;
+
+service AuthServiceGrpc {
+  rpc Register (RegisterRequest) returns (RegisterResponse);
+  rpc Login (LoginRequest) returns (LoginResponse);
+  rpc ChangeEmail (ChangeEmailRequest) returns (ChangeFieldResponse);
+  rpc ChangePassword (ChangePasswordRequest) returns (ChangeFieldResponse);
+  rpc ChangePhone (ChangePhoneRequest) returns (ChangeFieldResponse);
+  rpc GetUserById (GetUserByIdRequest) returns (GetUserResponse);
+  rpc DeleteUser (DeleteUserRequest) returns (ChangeFieldResponse);
+}
+
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string phone_number = 3;
+}
+
+message RegisterResponse {
+  bool success = 1;
+  string message = 2;
+  string user_id = 3;
+}
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  bool success = 1;
+  string message = 2;
+  string user_id = 3;
+}
+
+message ChangeEmailRequest {
+  string user_id = 1;
+  string new_email = 2;
+}
+
+message ChangePasswordRequest {
+  string user_id = 1;
+  string new_password = 2;
+}
+
+message ChangePhoneRequest {
+  string user_id = 1;
+  string new_phone_number = 2;
+}
+
+message ChangeFieldResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+message GetUserByIdRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  bool success = 1;
+  string message = 2;
+  string user_id = 3;
+  string email = 4;
+  string phone_number = 5;
+}
+
+message DeleteUserRequest {
+  string user_id = 1;
+}

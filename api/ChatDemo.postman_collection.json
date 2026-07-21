@@ -1,0 +1,175 @@
+{
+  "info": {
+    "_postman_id": "ea75bcfe-1d0b-485b-9398-b73830c1a03f",
+    "name": "ChatDemo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "7101296"
+  },
+  "item": [
+    {
+      "name": "auth/register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"example@example.com\",\n  \"password\": \"password\"\n}"
+        },
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/register",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "register"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "auth/login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"example@example.com\",\n  \"password\": \"password\"\n}"
+        },
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/login",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "login"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "auth/logout",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/logout",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "logout"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "auth/profile",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/profile",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "profile"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "auth/change-email",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"newEmail\": \"example1@example.com\"\n}"
+        },
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/change-email",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "change-email"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "auth/change-password",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"newPassword\": \"newpassword\"\n}"
+        },
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/change-password",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "change-password"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "auth/change-phone",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"newPhoneNumber\": \"123 456 789\"\n}"
+        },
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/change-phone",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "change-phone"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "auth/delete-user",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "https://localhost:443/api/v1/auth/delete-user",
+          "protocol": "https",
+          "host": ["localhost"],
+          "port": "443",
+          "path": ["api", "v1", "auth", "delete-user"]
+        }
+      },
+      "response": []
+    }
+  ]
+}

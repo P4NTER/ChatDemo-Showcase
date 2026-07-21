@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Endpoints tests/">
+    <File Path="auth.http" />
+  </Folder>
+  <Project Path="HttpGateway/HttpGateway.csproj" Id="f3d7e5bd-c6d4-4ca5-846f-87c2e3e85d71" />
+  <Project Path="AuthService/AuthService.csproj" />
+</Solution>

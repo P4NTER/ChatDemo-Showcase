@@ -1,0 +1,52 @@
+@HostAddress = https://localhost:443
+
+### auth/register
+POST {{HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "password"
+}
+
+### auth/login
+POST {{HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "example@example.com",
+  "password": "password"
+}
+
+### auth/logout
+POST {{HostAddress}}/api/v1/auth/logout
+
+### auth/profile
+GET {{HostAddress}}/api/v1/auth/profile
+
+### auth/change-email
+PATCH {{HostAddress}}/api/v1/auth/change-email
+Content-Type: application/json
+
+{
+  "newEmail": "example1@example.com"
+}
+
+### auth/change-password
+PATCH {{HostAddress}}/api/v1/auth/change-password
+Content-Type: application/json
+
+{
+  "newPassword": "newpassword"
+}
+
+### auth/change-phone
+PATCH {{HostAddress}}/api/v1/auth/change-phone
+Content-Type: application/json
+
+{
+  "newPhoneNumber": "123 456 789"
+}
+
+### auth/delete-user
+DELETE {{HostAddress}}/api/v1/auth/delete-user
