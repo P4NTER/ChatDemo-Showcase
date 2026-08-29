@@ -7,11 +7,11 @@ package auth;
 service AuthServiceGrpc {
   rpc Register (RegisterRequest) returns (RegisterResponse);
   rpc Login (LoginRequest) returns (LoginResponse);
-  rpc ChangeEmail (ChangeEmailRequest) returns (ChangeFieldResponse);
-  rpc ChangePassword (ChangePasswordRequest) returns (ChangeFieldResponse);
-  rpc ChangePhone (ChangePhoneRequest) returns (ChangeFieldResponse);
+  rpc ChangeEmail (ChangeEmailRequest) returns (GeneralResponse);
+  rpc ChangePassword (ChangePasswordRequest) returns (GeneralResponse);
+  rpc ChangePhone (ChangePhoneRequest) returns (GeneralResponse);
   rpc GetUserById (GetUserByIdRequest) returns (GetUserResponse);
-  rpc DeleteUser (DeleteUserRequest) returns (ChangeFieldResponse);
+  rpc DeleteUser (DeleteUserRequest) returns (GeneralResponse);
 }
 
 message RegisterRequest {
@@ -52,7 +52,7 @@ message ChangePhoneRequest {
   string new_phone_number = 2;
 }
 
-message ChangeFieldResponse {
+message GeneralResponse {
   bool success = 1;
   string message = 2;
 }

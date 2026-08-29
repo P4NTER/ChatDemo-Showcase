@@ -14,8 +14,7 @@ public static class ServiceCollectionExtensions
         services.AddDbContext<AuthDbContext>(options =>
             options.UseNpgsql(connectionString));
 
-        services.AddScoped<AuthRepository>(sp => new AuthRepository(sp.GetRequiredService<AuthDbContext>()));
-        
+        services.AddScoped<IAuthRepository, AuthRepository>();
         services.AddScoped<Services.AuthService>();
 
         return services;

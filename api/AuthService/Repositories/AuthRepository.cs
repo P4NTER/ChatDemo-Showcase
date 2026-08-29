@@ -1,10 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
-using AuthService.Data;
+﻿using AuthService.Data;
 using AuthService.Models;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace AuthService.Repositories
 {
-    public class AuthRepository
+    public class AuthRepository : IAuthRepository
     {
         private readonly AuthDbContext _dbContext;
 
@@ -16,16 +17,15 @@ namespace AuthService.Repositories
         /// <summary>
         /// Creates a new user in the database with email and password hash
         /// </summary>
-        public async Task<Guid?> CreateUserAsync(string email, string password, string? phoneNumber = null)
+        public async Task<Guid?> CreateUserAsync(string email, string passwordHash, string? phoneNumber = null)
         {
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(passwordHash))
             {
                 return null;
             }
 
             try
             {
-                var passwordHash = BCrypt.Net.BCrypt.HashPassword(password);
                 var userId = Guid.NewGuid();
                 if (phoneNumber == string.Empty)
                 {
@@ -47,7 +47,7 @@ namespace AuthService.Repositories
             catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("23505") ?? false)
             {
                 if (ex.InnerException?.Message.Contains("phone_number") ?? false)
-                    throw new InvalidOperationException(ex.InnerException?.Message, ex);
+                    throw new InvalidOperationException("Phone number already exists.", ex);
                 else
                     throw new InvalidOperationException("Email already exists.", ex);
             }
@@ -95,20 +95,6 @@ namespace AuthService.Repositories
         }
 
         /// <summary>
-        /// Verifies a password against the stored password hash
-        /// </summary>
-        public async Task<bool> VerifyPasswordAsync(string email, string password)
-        {
-            var user = await GetUserByEmailAsync(email);
-            if (user == null)
-            {
-                return false;
-            }
-
-            return BCrypt.Net.BCrypt.Verify(password, user.PasswordHash);
-        }
-
-        /// <summary>
         /// Updates user's phone number
         /// </summary>
         public async Task<bool> UpdatePhoneNumberAsync(Guid userId, string phoneNumber)
@@ -130,7 +116,7 @@ namespace AuthService.Repositories
                 await _dbContext.SaveChangesAsync();
                 return true;
             }
-            catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("23505") ?? false)
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException pgEx && pgEx.SqlState == "23505")
             {
                 throw new InvalidOperationException("Phone number already exists.", ex);
             }
@@ -214,7 +200,7 @@ namespace AuthService.Repositories
                 await _dbContext.SaveChangesAsync();
                 return true;
             }
-            catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("23505") ?? false)
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException pgEx && pgEx.SqlState == "23505")
             {
                 throw new InvalidOperationException("Email already exists.", ex);
             }

@@ -31,8 +31,8 @@ public class AuthGrpcServiceImpl : AuthServiceGrpc.AuthServiceGrpcBase
         return new Protos.RegisterResponse
         {
             Success = response.Success,
-            Message = response.Message ?? "",
-            UserId = response.UserId?.ToString() ?? ""
+            Message = response.Message ?? string.Empty,
+            UserId = response.UserId?.ToString() ?? string.Empty
         };
     }
 
@@ -51,7 +51,7 @@ public class AuthGrpcServiceImpl : AuthServiceGrpc.AuthServiceGrpcBase
             return new Protos.LoginResponse
             {
                 Success = true,
-                Message = "Login successful",
+                Message = "Login successful.",
                 UserId = response.UserId.Value.ToString()
             };
         }
@@ -59,82 +59,85 @@ public class AuthGrpcServiceImpl : AuthServiceGrpc.AuthServiceGrpcBase
         return new Protos.LoginResponse
         {
             Success = false,
-            Message = response.Message ?? "Login failed"
+            Message = response.Message ?? "Login failed."
         };
     }
 
-    public override async Task<Protos.ChangeFieldResponse> ChangeEmail(Protos.ChangeEmailRequest request, ServerCallContext context)
+    public override async Task<Protos.GeneralResponse> ChangeEmail(Protos.ChangeEmailRequest request, ServerCallContext context)
     {
         if (!Guid.TryParse(request.UserId, out var userId))
         {
-            return new Protos.ChangeFieldResponse
+            return new Protos.GeneralResponse
             {
                 Success = false,
-                Message = "Invalid user ID"
+                Message = "Invalid user ID."
             };
         }
 
         var changeRequest = new Services.ChangeEmailRequest
         {
+            UserId = userId,
             NewEmail = request.NewEmail
         };
 
-        var response = await _authService.ChangeEmailAsync(changeRequest, userId);
+        var response = await _authService.ChangeEmailAsync(changeRequest);
 
-        return new Protos.ChangeFieldResponse
+        return new Protos.GeneralResponse
         {
             Success = response.Success,
-            Message = response.Message ?? ""
+            Message = response.Message ?? string.Empty
         };
     }
 
-    public override async Task<Protos.ChangeFieldResponse> ChangePassword(Protos.ChangePasswordRequest request, ServerCallContext context)
+    public override async Task<Protos.GeneralResponse> ChangePassword(Protos.ChangePasswordRequest request, ServerCallContext context)
     {
         if (!Guid.TryParse(request.UserId, out var userId))
         {
-            return new Protos.ChangeFieldResponse
+            return new Protos.GeneralResponse
             {
                 Success = false,
-                Message = "Invalid user ID"
+                Message = "Invalid user ID."
             };
         }
 
         var changeRequest = new Services.ChangePasswordRequest
         {
+            UserId = userId,
             NewPassword = request.NewPassword
         };
 
-        var response = await _authService.ChangePasswordAsync(changeRequest, userId);
+        var response = await _authService.ChangePasswordAsync(changeRequest);
 
-        return new Protos.ChangeFieldResponse
+        return new Protos.GeneralResponse
         {
             Success = response.Success,
-            Message = response.Message ?? ""
+            Message = response.Message ?? string.Empty
         };
     }
 
-    public override async Task<Protos.ChangeFieldResponse> ChangePhone(Protos.ChangePhoneRequest request, ServerCallContext context)
+    public override async Task<Protos.GeneralResponse> ChangePhone(Protos.ChangePhoneRequest request, ServerCallContext context)
     {
         if (!Guid.TryParse(request.UserId, out var userId))
         {
-            return new Protos.ChangeFieldResponse
+            return new Protos.GeneralResponse
             {
                 Success = false,
-                Message = "Invalid user ID"
+                Message = "Invalid user ID."
             };
         }
 
         var changeRequest = new Services.ChangePhoneRequest
         {
+            UserId = userId,
             NewPhoneNumber = request.NewPhoneNumber
         };
 
-        var response = await _authService.ChangePhoneAsync(changeRequest, userId);
+        var response = await _authService.ChangePhoneAsync(changeRequest);
 
-        return new Protos.ChangeFieldResponse
+        return new Protos.GeneralResponse
         {
             Success = response.Success,
-            Message = response.Message ?? ""
+            Message = response.Message ?? string.Empty
         };
     }
 
@@ -145,7 +148,10 @@ public class AuthGrpcServiceImpl : AuthServiceGrpc.AuthServiceGrpcBase
             return new Protos.GetUserResponse
             {
                 Success = false,
-                Message = "Invalid user ID"
+                Message = "Invalid user ID",
+                UserId = string.Empty,
+                Email = string.Empty,
+                PhoneNumber = string.Empty
             };
         }
 
@@ -154,18 +160,18 @@ public class AuthGrpcServiceImpl : AuthServiceGrpc.AuthServiceGrpcBase
         return new Protos.GetUserResponse
         {
             Success = response.Success,
-            Message = response.Message ?? "",
-            UserId = response.UserId,
-            Email = response.Email,
-            PhoneNumber = response.PhoneNumber
+            Message = response.Message ?? string.Empty,
+            UserId = response.UserId.ToString() ?? string.Empty,
+            Email = response.Email ?? string.Empty,
+            PhoneNumber = response.PhoneNumber ?? string.Empty
         };
     }
 
-    public override async Task<Protos.ChangeFieldResponse> DeleteUser(Protos.DeleteUserRequest request, ServerCallContext context)
+    public override async Task<Protos.GeneralResponse> DeleteUser(Protos.DeleteUserRequest request, ServerCallContext context)
     {
         if (!Guid.TryParse(request.UserId, out var userId))
         {
-            return new Protos.ChangeFieldResponse
+            return new Protos.GeneralResponse
             {
                 Success = false,
                 Message = "Invalid user ID"
@@ -174,10 +180,10 @@ public class AuthGrpcServiceImpl : AuthServiceGrpc.AuthServiceGrpcBase
 
         var response = await _authService.DeleteUserAsync(userId);
 
-        return new Protos.ChangeFieldResponse
+        return new Protos.GeneralResponse
         {
             Success = response.Success,
-            Message = response.Message ?? ""
+            Message = response.Message ?? string.Empty
         };
     }
 }

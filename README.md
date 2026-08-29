@@ -1,6 +1,7 @@
 # ChatDemo Showcase
 
 [![GitHub tag](https://img.shields.io/github/v/tag/P4NTER/ChatDemo-Showcase?style=flat)](https://github.com/P4NTER/ChatDemo-Showcase/tags)
+[![Tests](https://github.com/P4NTER/ChatDemo-Showcase/actions/workflows/tests.yml/badge.svg)](https://github.com/P4NTER/ChatDemo-Showcase/actions/workflows/tests.yml)
 ![.NET](https://img.shields.io/badge/.NET-5C2D91?style=flat&logo=dotnet&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=flat&logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/redis-%23DD0031.svg?style=flat&logo=redis&logoColor=white)
@@ -23,17 +24,17 @@ Key Technical Highlights:
 
 Prerequisites:
 
-- Docker Desktop
+- Docker Desktop - to run the app and automated tests
 
 How to run:
 
 - Run `start-env.bat` in the main directory (or `scripts/start-env.ps1` directly)
 
-How to test:
+How to use:
 
 - Go to [https://localhost/scalar](https://localhost/scalar) \
   or
-- Open `api/api.slnx` in Visual Studio and use `auth.http` in `Endpoints tests` solution folder \
+- Open `api/api.slnx` in Visual Studio and use `auth.http` in `Manual tests` solution folder \
   or
 - Import [`api/ChatDemo.postman_collection.json`](api/ChatDemo.postman_collection.json) in Postman
 
@@ -56,12 +57,8 @@ I chose to use microservices, even though it's overkill for self-hosting on Rasp
 - Separated sensitive user data for security
 - Support for guest profiles
 
-## Changelog v0.1.0
+## Changelog v0.1.1
 
-Implemented Auth Service and its dependencies - Postgres database, HTTP gateway, Redis database, Nginx.
-
-- Used EntityFramework
-- Used built-in .NET authentication, with Redis as a ticket store
-- Used database migrations
-- Used HTTP/3
-- Used gRPC for internal communication
+- Added unit and integration tests
+- Added Auth Service repository interface
+- Moved password verification logic from Repository to Service

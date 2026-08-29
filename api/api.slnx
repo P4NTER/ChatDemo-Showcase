@@ -1,7 +1,11 @@
 <Solution>
-  <Folder Name="/Endpoints tests/">
+  <Folder Name="/Manual tests/">
     <File Path="auth.http" />
   </Folder>
-  <Project Path="HttpGateway/HttpGateway.csproj" Id="f3d7e5bd-c6d4-4ca5-846f-87c2e3e85d71" />
+  <Folder Name="/Tests/">
+    <Project Path="AuthService.IntegrationTests/AuthService.IntegrationTests.csproj" Id="5af77a44-67ec-4468-8e1a-43cb493b3e5a" />
+    <Project Path="AuthService.UnitTests/AuthService.UnitTests.csproj" Id="231f154e-3321-48e7-966a-f2729a555dd7" />
+  </Folder>
   <Project Path="AuthService/AuthService.csproj" />
+  <Project Path="HttpGateway/HttpGateway.csproj" Id="f3d7e5bd-c6d4-4ca5-846f-87c2e3e85d71" />
 </Solution>

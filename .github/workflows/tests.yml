@@ -1,0 +1,22 @@
+name: Tests
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+    branches: ["master"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Unit Tests
+        run: dotnet test api/AuthService.UnitTests/AuthService.UnitTests.csproj --configuration Release
+      - name: Integration Tests
+        run: dotnet test api/AuthService.IntegrationTests/AuthService.IntegrationTests.csproj --configuration Release

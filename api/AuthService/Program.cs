@@ -36,3 +36,5 @@ app.MapControllers();
 app.MapGrpcService<AuthGrpcServiceImpl>();
 
 app.Run();
+
+public partial class Program { }

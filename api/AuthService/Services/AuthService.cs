@@ -31,20 +31,23 @@ namespace AuthService.Services
 
     public class ChangeEmailRequest
     {
-        public string NewEmail { get; set; } = string.Empty;
+        public Guid UserId { get; set; }
+        public string? NewEmail { get; set; }
     }
 
     public class ChangePasswordRequest
     {
-        public string NewPassword { get; set; } = string.Empty;
+        public Guid UserId { get; set; }
+        public string? NewPassword { get; set; }
     }
 
     public class ChangePhoneRequest
     {
-        public string NewPhoneNumber { get; set; } = string.Empty;
+        public Guid UserId { get; set; }
+        public string? NewPhoneNumber { get; set; }
     }
 
-    public class ChangeFieldResponse
+    public class GeneralResponse
     {
         public bool Success { get; set; }
         public string? Message { get; set; }
@@ -54,16 +57,16 @@ namespace AuthService.Services
     {
         public bool Success { get; set; }
         public string? Message { get; set; }
-        public string UserId { get; set; }
-        public string Email { get; set; } = string.Empty;
-        public string PhoneNumber { get; set; } = string.Empty;
+        public Guid? UserId { get; set; }
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
     }
 
     public class AuthService
     {
-        private readonly AuthRepository _repository;
+        private readonly IAuthRepository _repository;
 
-        public AuthService(AuthRepository repository)
+        public AuthService(IAuthRepository repository)
         {
             _repository = repository;
         }
@@ -90,7 +93,9 @@ namespace AuthService.Services
                     };
                 }
 
-                var userId = await _repository.CreateUserAsync(request.Email, request.Password, request.PhoneNumber);
+                var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+
+                var userId = await _repository.CreateUserAsync(request.Email, passwordHash, request.PhoneNumber);
 
                 if (userId == null)
                 {
@@ -147,9 +152,9 @@ namespace AuthService.Services
                     };
                 }
 
-                var isValidPassword = await _repository.VerifyPasswordAsync(request.Email, request.Password);
+                var user = await _repository.GetUserByEmailAsync(request.Email);
 
-                if (!isValidPassword)
+                if (user == null)
                 {
                     return new LoginResponse
                     {
@@ -158,14 +163,14 @@ namespace AuthService.Services
                     };
                 }
 
-                var user = await _repository.GetUserByEmailAsync(request.Email);
+                var isValidPassword = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
 
-                if (user == null)
+                if (!isValidPassword)
                 {
                     return new LoginResponse
                     {
                         Success = false,
-                        Message = "User not found."
+                        Message = "Invalid email or password."
                     };
                 }
 
@@ -186,12 +191,21 @@ namespace AuthService.Services
             }
         }
 
-        public async Task<ChangeFieldResponse> ChangeEmailAsync(ChangeEmailRequest request, Guid userId)
+        public async Task<GeneralResponse> ChangeEmailAsync(ChangeEmailRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request?.NewEmail))
+            {
+                return new GeneralResponse
+                {
+                    Success = false,
+                    Message = "New email is required."
+                };
+            }
+
             try
             {
-                var updated = await _repository.UpdateEmailAsync(userId, request.NewEmail);
-                return new ChangeFieldResponse
+                var updated = await _repository.UpdateEmailAsync(request.UserId, request.NewEmail);
+                return new GeneralResponse
                 {
                     Success = updated,
                     Message = updated ? "Email updated successfully." : "Failed to update email."
@@ -199,7 +213,7 @@ namespace AuthService.Services
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("Email already exists"))
             {
-                return new ChangeFieldResponse
+                return new GeneralResponse
                 {
                     Success = false,
                     Message = "Email already exists."
@@ -207,7 +221,7 @@ namespace AuthService.Services
             }
             catch (Exception ex)
             {
-                return new ChangeFieldResponse
+                return new GeneralResponse
                 {
                     Success = false,
                     Message = $"Error updating email: {ex.Message}"
@@ -215,12 +229,30 @@ namespace AuthService.Services
             }
         }
 
-        public async Task<ChangeFieldResponse> ChangePasswordAsync(ChangePasswordRequest request, Guid userId)
+        public async Task<GeneralResponse> ChangePasswordAsync(ChangePasswordRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request?.NewPassword))
+            {
+                return new GeneralResponse
+                {
+                    Success = false,
+                    Message = "New password is required."
+                };
+            }
+
+            if (request.NewPassword.Length < 6)
+            {
+                return new GeneralResponse
+                {
+                    Success = false,
+                    Message = "Password must be at least 6 characters long."
+                };
+            }
+
             try
             {
-                var updated = await _repository.UpdatePasswordAsync(userId, request.NewPassword);
-                return new ChangeFieldResponse
+                var updated = await _repository.UpdatePasswordAsync(request.UserId, request.NewPassword);
+                return new GeneralResponse
                 {
                     Success = updated,
                     Message = updated ? "Password updated successfully." : "Failed to update password."
@@ -228,7 +260,7 @@ namespace AuthService.Services
             }
             catch (Exception ex)
             {
-                return new ChangeFieldResponse
+                return new GeneralResponse
                 {
                     Success = false,
                     Message = $"Error updating password: {ex.Message}"
@@ -236,12 +268,21 @@ namespace AuthService.Services
             }
         }
 
-        public async Task<ChangeFieldResponse> ChangePhoneAsync(ChangePhoneRequest request, Guid userId)
+        public async Task<GeneralResponse> ChangePhoneAsync(ChangePhoneRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request?.NewPhoneNumber))
+            {
+                return new GeneralResponse
+                {
+                    Success = false,
+                    Message = "New phone number is required."
+                };
+            }
+
             try
             {
-                var updated = await _repository.UpdatePhoneNumberAsync(userId, request.NewPhoneNumber);
-                return new ChangeFieldResponse
+                var updated = await _repository.UpdatePhoneNumberAsync(request.UserId, request.NewPhoneNumber);
+                return new GeneralResponse
                 {
                     Success = updated,
                     Message = updated ? "Phone number updated successfully." : "Failed to update phone number."
@@ -249,7 +290,7 @@ namespace AuthService.Services
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("Phone number already exists"))
             {
-                return new ChangeFieldResponse
+                return new GeneralResponse
                 {
                     Success = false,
                     Message = "Phone number already exists."
@@ -257,7 +298,7 @@ namespace AuthService.Services
             }
             catch (Exception ex)
             {
-                return new ChangeFieldResponse
+                return new GeneralResponse
                 {
                     Success = false,
                     Message = $"Error updating phone: {ex.Message}"
@@ -283,7 +324,7 @@ namespace AuthService.Services
                 {
                     Success = true,
                     Message = "User retrieved successfully.",
-                    UserId = user.Id.ToString(),
+                    UserId = userId,
                     Email = user.Email,
                     PhoneNumber = user.PhoneNumber ?? string.Empty
                 };
@@ -298,20 +339,20 @@ namespace AuthService.Services
             }
         }
 
-        public async Task<ChangeFieldResponse> DeleteUserAsync(Guid userId)
+        public async Task<GeneralResponse> DeleteUserAsync(Guid userId)
         {
             try
             {
                 var deleted = await _repository.DeleteUserAsync(userId);
-                return new ChangeFieldResponse
+                return new GeneralResponse
                 {
                     Success = deleted,
-                    Message = deleted ? "User deleted successfully." : "Failed to delete user."
+                    Message = deleted ? "User deleted successfully." : "User not found."
                 };
             }
             catch (Exception ex)
             {
-                return new ChangeFieldResponse
+                return new GeneralResponse
                 {
                     Success = false,
                     Message = $"Error deleting user: {ex.Message}"
